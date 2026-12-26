@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Quality-assurance gates for the 3 Bass.mp3 transcription.
 
-Runs the transcription gates from tutorials/qa-checklist.md against the audio:
+Runs the transcription gates from docs/how-to/qa-checklist.md against the audio:
 
   G1  Grid phase / timing alignment
   G2  Pitch class and octave confidence
