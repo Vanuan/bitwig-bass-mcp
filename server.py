@@ -309,9 +309,12 @@ def bass_ab_compare(
 @mcp.tool(
     title="Bass transcribe",
     description=(
-        "Transcribe a bass stem onto a 16th-note grid using a harmonic-comb pitch scorer with "
-        "octave check and librosa onsets. Writes notes JSON (default under the work dir) and "
-        "returns its path, note count, and script stdout."
+        "Transcribe a bass stem onto a 16th-note grid: harmonic-comb pitch scorer with "
+        "odd-harmonic/D1 octave guards; onset-driven note existence from corroborated multi-band "
+        "normalized spectral flux + librosa onset strength + 2-8 kHz pluck prominence unioned "
+        "with pitch changes and legacy attack (active-bass gated, ghost-guarded); rms50 P98 "
+        "velocities; peak-20 dB decay durations (4.0-beat cap, next_onset-0.03). Writes notes JSON "
+        "(default under the work dir) and returns its path, note count, and script stdout."
     ),
 )
 def bass_transcribe(
@@ -345,8 +348,9 @@ def bass_transcribe(
 @mcp.tool(
     title="Bass transcription QA",
     description=(
-        "Run quality-assurance gates (grid phase/timing, pitch class/octave confidence, "
-        "phrasing/segmentation, activity/dynamics) against a bass transcription JSON."
+        "Run quality-assurance gates G1-G5 (grid phase/timing, pitch class/octave confidence, "
+        "phrasing/segmentation, activity/dynamics, and onset recall/precision) against a bass "
+        "transcription JSON."
     ),
 )
 def bass_transcribe_qa(

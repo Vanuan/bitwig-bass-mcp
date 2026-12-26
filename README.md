@@ -14,6 +14,9 @@ pairs with it for Bitwig device control.
 - `server.py` — MCP tool wrappers.
 - `common.py` — path resolution (`BASS_MCP_*` env overrides, falling back to
   `DRUMSMCP_*`) and bridge HTTP helpers.
+- [`PLAYBOOK.md`](./PLAYBOOK.md) — 1:1 specification of the transcription
+  algorithm, thresholds, QA gates G1–G5, reference baseline, and the safe
+  Bitwig write-back workflow.
 
 Poly Grid and Polymer device control are generic and live in `bitwig-core-mcp`:
 
@@ -51,13 +54,16 @@ Environment variables:
 | `bass_pitchtrack(source, notes, bpm=72)` | Sliding-window fine f0 track + short-time 500–4000 Hz energy/flatness probe. |
 | `bass_ab_measure(cand_track=20, ref_track=5, bar2="4:8", riff="20:36", ...)` | Renders candidate + reference ranges (realtime monitor capture) and compares RMS, bar2-vs-riff delta, and per-note harmonic forensics. Supports `no_render=true`, `reuse_ref=true`. |
 | `bass_ab_compare(wav?, track_index=-1, ...)` | Render/load the two-note (C2 then G1) test clip and score against the cached harmonic forensics reference. |
-| `bass_transcribe(source, out?, beat_offset=0.25, end_beat=208, bpm=72, onset_delta=0.07)` | Harmonic-comb + octave-check transcription onto a 16th grid; writes notes JSON. |
-| `bass_transcribe_qa(source, notes?, bpm=72, beat_offset=0.25)` | QA gates (grid phase, pitch/octave confidence, phrasing, dynamics). |
+| `bass_transcribe(source, out?, beat_offset=0.25, end_beat=208, bpm=72, onset_delta=0.07)` | Onset-driven 16th-grid transcription: harmonic comb + odd-harmonic/`D1` octave guards, note existence from corroborated multi-band flux + librosa onset strength + 2–8 kHz pluck prominence unioned with pitch changes/legacy attack (active-bass gated, ghost-guarded), `rms50` P98 velocities, `peak − 20 dB` durations (cap 4.0, `next_onset − 0.03`). Writes notes JSON. `onset_delta` is accepted for compatibility and unused. |
+| `bass_transcribe_qa(source, notes?, bpm=72, beat_offset=0.25)` | G1–G5 gates: grid timing, pitch/octave, phrasing (corroborated re-plucks + held coverage at `−45 dB`), dynamics (`rms50` correlation + no flat ceiling), and **G5 onset recall/precision** (`±1/32 beat`, `0` missed onsets, `0` unsupported notes). |
 
 ## Notes
 
 - Analysis tools are offline. `bass_ab_measure` and `bass_ab_compare` depend on
   `render_audio_to_wav` and therefore require Bitwig transport + a running bridge.
+- Transcription algorithm, QA gates, reference results (422 notes, bar 6 = 9),
+  and the `144.2 BPM` vs `72 BPM` half-time grid note are documented in
+  [`PLAYBOOK.md`](./PLAYBOOK.md).
 - Paths may be absolute, resolvable through Bitwig's project roots, or (for inputs)
   existing absolute files such as `/home/john/Downloads/3 Bass.mp3`.
 - For patch authoring, prefer `polygrid_build_patch` with `col`/`row` grid cells.
